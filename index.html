@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Celulares</title>
+    <!-- Carrega o Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define a fonte Inter para toda a página */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estiliza o contêiner principal para centralizar o conteúdo */
+        .container {
+            max-width: 800px;
+        }
+        /* Estiliza os botões para um visual moderno e com transição de cor */
+        .btn-green {
+            background-color: #10B981; /* bg-emerald-500 */
+            transition: background-color 0.3s ease;
+        }
+        .btn-green:hover {
+            background-color: #059669; /* bg-emerald-600 */
+        }
+        /* Define cores diferentes para os cards de Compra e Venda */
+        .card-compra {
+            background-color: #D1FAE5; /* bg-emerald-100 */
+        }
+        .card-venda {
+            background-color: #FEF3F2; /* bg-red-100 */
+        }
+    </style>
+</head>
+<!-- Define o fundo da página com um tom de verde claro -->
+<body class="bg-green-100 flex items-center justify-center min-h-screen p-4">
+    <div class="container bg-white rounded-lg shadow-lg p-8">
+        <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">Loja de Celulares</h1>
+        <h2 class="text-xl text-center mb-6 text-gray-600">Cadastro de Compra e Venda</h2>
+        
+        <!-- Formulário de Transação -->
+        <form id="transactionForm" class="space-y-4">
+            <div>
+                <label for="transactionType" class="block text-sm font-medium text-gray-700">Tipo de Transação</label>
+                <select id="transactionType" name="transactionType" required
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm">
+                    <option value="compra">Compra</option>
+                    <option value="venda">Venda</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="phoneModel" class="block text-sm font-medium text-gray-700">Modelo do Celular</label>
+                <input type="text" id="phoneModel" name="phoneModel" required 
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm">
+            </div>
+            
+            <div>
+                <label for="transactionValue" class="block text-sm font-medium text-gray-700">Valor (R$)</label>
+                <input type="number" id="transactionValue" name="transactionValue" step="0.01" required 
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm">
+            </div>
+
+            <div>
+                <label for="transactionDate" class="block text-sm font-medium text-gray-700">Data da Transação</label>
+                <input type="date" id="transactionDate" name="transactionDate" required 
+                       class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm">
+            </div>
+
+            <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-500 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 btn-green">
+                Registrar Transação
+            </button>
+        </form>
+        
+        <!-- Lista de Transações Registradas -->
+        <div class="mt-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Transações Registradas</h2>
+            <div id="transactionList" class="space-y-4">
+                <!-- As transações serão adicionadas aqui pelo JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Obtém referências para os elementos do HTML
+        const transactionForm = document.getElementById('transactionForm');
+        const transactionList = document.getElementById('transactionList');
+
+        // Cria um array para armazenar as transações
+        let transactions = [];
+
+        // Adiciona um "ouvinte" de evento para o formulário
+        transactionForm.addEventListener('submit', function(event) {
+            // Previne o comportamento padrão do formulário de recarregar a página
+            event.preventDefault();
+
+            // Pega os valores dos campos do formulário
+            const transactionType = document.getElementById('transactionType').value;
+            const phoneModel = document.getElementById('phoneModel').value;
+            const transactionValue = document.getElementById('transactionValue').value;
+            const transactionDate = document.getElementById('transactionDate').value;
+
+            // Cria um objeto com as informações da transação
+            const newTransaction = {
+                type: transactionType,
+                model: phoneModel,
+                value: parseFloat(transactionValue).toFixed(2), // Converte para número e formata
+                date: transactionDate
+            };
+
+            // Adiciona a nova transação ao array
+            transactions.push(newTransaction);
+
+            // Limpa o formulário para um novo registro
+            transactionForm.reset();
+
+            // Atualiza a lista de transações na tela
+            renderTransactions();
+        });
+
+        // Função para renderizar (exibir) as transações na tela
+        function renderTransactions() {
+            // Limpa a lista existente para evitar duplicatas
+            transactionList.innerHTML = '';
+
+            // Itera sobre o array de transações e cria um card para cada uma
+            transactions.forEach(transaction => {
+                const transactionCard = document.createElement('div');
+                
+                // Adiciona classes condicionais para o estilo do card
+                const cardClass = transaction.type === 'compra' ? 'card-compra' : 'card-venda';
+                transactionCard.className = `border border-gray-200 rounded-lg p-4 shadow-sm ${cardClass}`;
+                
+                // Insere o conteúdo HTML do card
+                transactionCard.innerHTML = `
+                    <h3 class="text-lg font-bold text-gray-900">${transaction.type === 'compra' ? 'Compra' : 'Venda'}</h3>
+                    <p class="text-gray-700">Modelo: ${transaction.model}</p>
+                    <p class="text-gray-700">Valor: R$ ${transaction.value}</p>
+                    <p class="text-sm text-gray-500 mt-2">Data: ${transaction.date}</p>
+                `;
+                
+                // Adiciona o card à lista de transações na página
+                transactionList.appendChild(transactionCard);
+            });
+        }
+    </script>
+</body>
+</html>
